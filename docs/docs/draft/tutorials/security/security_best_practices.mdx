@@ -646,6 +646,31 @@ mitigate potential code execution attack vectors:
 - Keep sandboxing solutions up-to-date to account for emerging
   vulnerabilities
 
+**Runtime Checks on Tool Calls**
+
+Consent at configuration time covers the moment a server is added, not
+the tool calls that follow. The arguments to a local server's tools can
+be shaped by untrusted content (a tool result, a repository file, a web
+page), and the server, or a command it spawns, then acts with the
+user's privileges.
+
+MCP clients that run local servers **SHOULD** also check each tool call
+immediately before it executes:
+
+- Run the check in the client, outside the model and outside the MCP
+  server, so that neither can skip or alter it
+- Inspect the actual arguments rather than the model's description of
+  the call, and look at where data goes (for example, a read of a
+  credential file followed by an outbound network request)
+- Fail closed: if the check cannot run or times out, the call does not
+  run
+- Return the reason to the model when a call is blocked, and record each
+  decision (call, verdict, reason, time) for audit
+
+These checks complement sandboxing and do not replace it. A check that
+sees one call at a time can miss data split across several calls, so
+keep the audit record complete enough to correlate calls in a session.
+
 MCP server developers intending for their servers to be run locally **SHOULD**
 implement measures to prevent unauthorized usage from malicious
 processes:
